@@ -227,13 +227,15 @@
                 </button>
 
                 <!-- Profilo rapido utente -->
-                <div id="header-user-pill" class="hidden flex items-center gap-2 bg-yellow-400/10 border border-yellow-400/30 rounded-2xl px-3 py-1.5 shadow-md">
+                <div id="header-user-pill" class="hidden flex items-center gap-2 bg-yellow-400/10 border border-yellow-400/30 rounded-2xl px-2.5 py-1.5 shadow-md">
+                    <img id="header-user-avatar" src="" alt="Avatar" class="hidden w-7 h-7 rounded-full object-cover border border-[#ffd200]/60 shrink-0">
+                    <div id="header-user-avatar-fallback" class="w-7 h-7 rounded-full bg-amber-500/25 border border-[#ffd200]/50 flex items-center justify-center text-xs font-extrabold text-[#ffd200] shrink-0">?</div>
                     <div class="text-right">
-                        <div id="header-user-name" class="text-xs font-bold text-white leading-tight truncate max-w-[100px]">Nome</div>
+                        <div id="header-user-name" class="text-xs font-bold text-white leading-tight truncate max-w-[90px]">Nome</div>
                         <div id="header-shots-left" class="font-led text-[11px] text-[#ffd200] leading-tight">20/20</div>
                     </div>
-                    <button onclick="openChangeNameModal()" title="Cambia nome"
-                        class="ml-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-stone-200 text-[10px] font-bold transition">
+                    <button onclick="openChangeNameModal()" title="Modifica profilo e foto"
+                        class="ml-0.5 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-stone-200 text-[10px] font-bold transition">
                         ✏️
                     </button>
                 </div>
@@ -302,6 +304,19 @@
                     </p>
                 </div>
                 <form onsubmit="handleSetUserName(event)" class="space-y-3 pt-1">
+                    <!-- Scelta foto profilo opzionale -->
+                    <div class="flex flex-col items-center gap-2 pb-1">
+                        <label for="welcome-avatar-input" class="cursor-pointer group relative">
+                            <img id="welcome-avatar-preview" src="" alt="Foto profilo" class="hidden w-20 h-20 rounded-full object-cover border-2 border-[#ffd200] shadow-lg">
+                            <div id="welcome-avatar-placeholder" class="w-20 h-20 rounded-full bg-slate-950/90 border-2 border-dashed border-amber-400/50 group-hover:border-amber-400 flex flex-col items-center justify-center text-amber-300 transition">
+                                <span class="text-2xl leading-none">📷</span>
+                                <span class="text-[10px] font-bold mt-1">Foto</span>
+                            </div>
+                        </label>
+                        <input type="file" id="welcome-avatar-input" accept="image/*" class="hidden" onchange="handleAvatarFileSelect(event, 'welcome')">
+                        <span class="text-[11px] text-slate-400">Foto profilo (opzionale)</span>
+                    </div>
+
                     <input type="text" id="welcome-name-input" required maxlength="22" placeholder="Es. Marco, SdrogoKing..."
                         class="w-full px-4 py-3.5 rounded-2xl bg-slate-950/90 border border-white/15 text-white placeholder-slate-500 text-center text-sm font-bold focus:outline-none focus:border-amber-400 transition">
                     <button type="submit"
@@ -349,12 +364,6 @@
                 <!-- Box Controlli Scatto -->
                 <div id="cam-controls-wrapper" class="glass-card rounded-3xl p-5 shadow-2xl space-y-4">
 
-                    <!-- Step 1: Mirino o Galleria -->
-                    <div id="cam-source-selector" class="space-y-4">
-                        <div id="live-video-container" class="hidden relative rounded-2xl overflow-hidden bg-black border-2 border-zinc-700 aspect-[4/3] shadow-2xl">
-                            <video id="camera-video-feed" autoplay playsinline class="w-full h-full object-cover"></video>
-                            <div class="absolute inset-0 pointer-events-none border-[14px] border-black/30 flex items-center justify-center">
-                                <div class="w-16 h-16 border border-amber-400/75 rounded-sm"></div>
                     <!-- Step 1: Mirino fotocamera live -->
                     <div id="cam-source-selector" class="space-y-4">
                         <div id="live-video-container" class="hidden relative rounded-2xl overflow-hidden bg-black border-2 border-zinc-700 aspect-[4/3] shadow-2xl">
@@ -690,24 +699,38 @@
 
             <button onclick="switchTab('bacheca')" id="nav-btn-bacheca"
                 class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition relative">
-                <span class="text-xl leading-none">🎞️</span>
+                <span class="text-xl leading-none">🖼️</span>
                 <span class="text-[11px] font-bold mt-1">Bacheca</span>
-                <span id="nav-photo-badge" class="hidden absolute top-1 right-3 sm:right-5 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-extrabold">0</span>
+                <span id="nav-photo-badge" class="hidden absolute top-1 right-2 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-none">0</span>
             </button>
 
             <button onclick="switchTab('admin')" id="nav-btn-admin"
-                class="hidden flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition">
+                class="hidden flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-white transition relative">
                 <span class="text-xl leading-none">🛡️</span>
                 <span class="text-[11px] font-bold mt-1">Admin</span>
             </button>
         </div>
     </nav>
 
-    <!-- MODALE CAMBIA NOME -->
+    <!-- MODALE CAMBIA NOME / PROFILO -->
     <div id="change-name-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
-            <h3 class="text-base font-extrabold text-white">Cambia il tuo nome</h3>
-            <form onsubmit="handleUpdateUserName(event)" class="space-y-3">
+            <h3 class="text-base font-extrabold text-white">Modifica profilo</h3>
+            <form onsubmit="handleUpdateUserName(event)" class="space-y-4">
+                <div class="flex flex-col items-center gap-2">
+                    <label for="edit-avatar-input" class="cursor-pointer group relative">
+                        <img id="edit-avatar-preview" src="" alt="Foto profilo" class="hidden w-24 h-24 rounded-full object-cover border-2 border-[#ffd200] shadow-xl">
+                        <div id="edit-avatar-placeholder" class="w-24 h-24 rounded-full bg-slate-950 border-2 border-dashed border-amber-400/50 group-hover:border-amber-400 flex flex-col items-center justify-center text-amber-300 transition">
+                            <span class="text-3xl leading-none">📷</span>
+                            <span class="text-[10px] font-bold mt-1">Carica foto</span>
+                        </div>
+                    </label>
+                    <input type="file" id="edit-avatar-input" accept="image/*" class="hidden" onchange="handleAvatarFileSelect(event, 'edit')">
+                    <div class="flex items-center gap-3">
+                        <label for="edit-avatar-input" class="cursor-pointer text-[11px] font-bold text-amber-400 hover:text-amber-300">Scegli foto</label>
+                        <button type="button" id="edit-avatar-remove-btn" onclick="removePendingEditAvatar()" class="hidden text-[11px] font-bold text-rose-400 hover:text-rose-300">Rimuovi</button>
+                    </div>
+                </div>
                 <input type="text" id="edit-name-input" required maxlength="22"
                     class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-400">
                 <div class="flex gap-2">
@@ -924,12 +947,16 @@
         let camState = {
             isPhotosUnlocked: false,
             autoUnlockTimestamp: null,
-            customChallenges: []
+            customChallenges: [],
+            userAvatars: {}
         };
 
         let photosList = [];
         let userId = localStorage.getItem('sdrogo_cam_uid') || null;
         let userName = localStorage.getItem('sdrogo_cam_name') || '';
+        let userAvatar = localStorage.getItem('sdrogo_cam_avatar') || '';
+        let pendingWelcomeAvatar = '';
+        let pendingEditAvatar = '';
         let isAdminLogged = sessionStorage.getItem('sdrogo_admin_logged') === 'true';
 
         let activeChallengeId = null;
@@ -992,7 +1019,8 @@
                         camState = {
                             isPhotosUnlocked: !!d.isPhotosUnlocked,
                             autoUnlockTimestamp: d.autoUnlockTimestamp || null,
-                            customChallenges: Array.isArray(d.customChallenges) ? d.customChallenges : []
+                            customChallenges: Array.isArray(d.customChallenges) ? d.customChallenges : [],
+                            userAvatars: (d.userAvatars && typeof d.userAvatars === 'object') ? d.userAvatars : {}
                         };
                     } else {
                         saveCamState(camState);
@@ -1067,34 +1095,122 @@
         }
 
         // =========================================================================
-        // 4. NOME UTENTE RAPIDO (ZERO PIN / LOGIN COMPLICATI)
+        // 4. NOME UTENTE & FOTO PROFILO RAPIDI
         // =========================================================================
-        window.handleSetUserName = function(e) {
+        function resizeAvatarImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    const size = 160;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    callback(canvas.toDataURL('image/jpeg', 0.72));
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        window.handleAvatarFileSelect = function(e, target) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            resizeAvatarImage(file, (dataUrl) => {
+                if (target === 'welcome') {
+                    pendingWelcomeAvatar = dataUrl;
+                    document.getElementById('welcome-avatar-preview').src = dataUrl;
+                    document.getElementById('welcome-avatar-preview').classList.remove('hidden');
+                    document.getElementById('welcome-avatar-placeholder').classList.add('hidden');
+                } else {
+                    pendingEditAvatar = dataUrl;
+                    document.getElementById('edit-avatar-preview').src = dataUrl;
+                    document.getElementById('edit-avatar-preview').classList.remove('hidden');
+                    document.getElementById('edit-avatar-placeholder').classList.add('hidden');
+                    document.getElementById('edit-avatar-remove-btn').classList.remove('hidden');
+                }
+            });
+            e.target.value = '';
+        };
+
+        window.removePendingEditAvatar = function() {
+            pendingEditAvatar = '';
+            document.getElementById('edit-avatar-preview').src = '';
+            document.getElementById('edit-avatar-preview').classList.add('hidden');
+            document.getElementById('edit-avatar-placeholder').classList.remove('hidden');
+            document.getElementById('edit-avatar-remove-btn').classList.add('hidden');
+        };
+
+        async function syncMyAvatarToCloud(avatarUrl) {
+            if (!userId) return;
+            const nextAvatars = { ...(camState.userAvatars || {}) };
+            if (avatarUrl) nextAvatars[userId] = avatarUrl;
+            else delete nextAvatars[userId];
+            await saveCamState({ ...camState, userAvatars: nextAvatars });
+        }
+
+        function getAvatarForUser(uid, fallbackUrl) {
+            if (uid && camState.userAvatars && camState.userAvatars[uid]) return camState.userAvatars[uid];
+            if (uid === userId && userAvatar) return userAvatar;
+            return fallbackUrl || '';
+        }
+
+        window.handleSetUserName = async function(e) {
             e.preventDefault();
             const val = document.getElementById('welcome-name-input').value.trim();
             if (!val) return;
             userName = val;
             localStorage.setItem('sdrogo_cam_name', userName);
+            if (pendingWelcomeAvatar) {
+                userAvatar = pendingWelcomeAvatar;
+                localStorage.setItem('sdrogo_cam_avatar', userAvatar);
+                pendingWelcomeAvatar = '';
+                await syncMyAvatarToCloud(userAvatar);
+            }
             renderUI();
             showToast(`Ciao ${userName}! Hai 20 scatti Polaroid pronti.`, "success");
         };
 
         window.openChangeNameModal = function() {
             document.getElementById('edit-name-input').value = userName;
+            pendingEditAvatar = userAvatar || '';
+            const preview = document.getElementById('edit-avatar-preview');
+            const placeholder = document.getElementById('edit-avatar-placeholder');
+            const removeBtn = document.getElementById('edit-avatar-remove-btn');
+            if (pendingEditAvatar) {
+                preview.src = pendingEditAvatar;
+                preview.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                removeBtn.classList.remove('hidden');
+            } else {
+                preview.src = '';
+                preview.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                removeBtn.classList.add('hidden');
+            }
             document.getElementById('change-name-modal').classList.remove('hidden');
         };
         window.closeChangeNameModal = function() {
             document.getElementById('change-name-modal').classList.add('hidden');
         };
-        window.handleUpdateUserName = function(e) {
+        window.handleUpdateUserName = async function(e) {
             e.preventDefault();
             const val = document.getElementById('edit-name-input').value.trim();
             if (!val) return;
             userName = val;
+            userAvatar = pendingEditAvatar || '';
             localStorage.setItem('sdrogo_cam_name', userName);
+            if (userAvatar) localStorage.setItem('sdrogo_cam_avatar', userAvatar);
+            else localStorage.removeItem('sdrogo_cam_avatar');
+            await syncMyAvatarToCloud(userAvatar);
             closeChangeNameModal();
             renderUI();
-            showToast("Nome aggiornato!", "success");
+            showToast("Profilo aggiornato!", "success");
         };
 
         // =========================================================================
@@ -2020,6 +2136,19 @@
                 pill.classList.remove('hidden');
                 document.getElementById('header-user-name').textContent = userName;
                 document.getElementById('header-shots-left').textContent = `📸 ${getRemainingShots()}/${MAX_SHOTS_PER_USER}`;
+                const hAvatar = document.getElementById('header-user-avatar');
+                const hFallback = document.getElementById('header-user-avatar-fallback');
+                if (hAvatar && hFallback) {
+                    if (userAvatar) {
+                        hAvatar.src = userAvatar;
+                        hAvatar.classList.remove('hidden');
+                        hFallback.classList.add('hidden');
+                    } else {
+                        hAvatar.classList.add('hidden');
+                        hFallback.textContent = userName.charAt(0).toUpperCase();
+                        hFallback.classList.remove('hidden');
+                    }
+                }
                 document.getElementById('welcome-name-card').classList.add('hidden');
                 document.getElementById('cam-active-interface').classList.remove('hidden');
                 document.getElementById('cam-user-label').textContent = userName;
@@ -2086,7 +2215,13 @@
                                 <button onclick="togglePhotoReaction('${ph.id}', 'skull')" class="px-2 py-1 rounded-full text-xs font-bold border ${s.includes(userId) ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-slate-100 border-slate-200 text-slate-600'}">💀 ${s.length}</button>
                             </div>
                             <div class="flex items-center justify-between text-[11px] text-slate-500">
-                                <span class="font-semibold truncate max-w-[130px]">📸 ${escapeHTML(ph.authorName)}</span>
+                                <span class="flex items-center gap-1.5 font-semibold truncate max-w-[140px]">
+                                    ${(() => {
+                                        const av = getAvatarForUser(ph.authorId);
+                                        return av ? `<img src="${av}" class="w-5 h-5 rounded-full object-cover border border-slate-300 shrink-0">` : '📸';
+                                    })()}
+                                    <span class="truncate">${escapeHTML(ph.authorName)}</span>
+                                </span>
                                 <button onclick="downloadFullPolaroid('${ph.id}')" class="px-2.5 py-1 rounded bg-slate-900 text-white hover:bg-amber-500 hover:text-slate-950 font-bold">⬇ Scarica</button>
                             </div>
                         </div>
@@ -2139,10 +2274,14 @@
                     usersArr.forEach(u => {
                         const row = document.createElement('div');
                         row.className = "flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-slate-950/70 border border-white/10";
+                        const av = getAvatarForUser(u.id);
                         row.innerHTML = `
-                            <div class="min-w-0">
-                                <div class="text-sm font-bold text-white truncate">${escapeHTML(u.name)}</div>
-                                <div class="text-[11px] text-slate-400">📸 ${u.photos} foto</div>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                ${av ? `<img src="${av}" class="w-8 h-8 rounded-full object-cover border border-amber-400/50 shrink-0">` : `<div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-amber-300 shrink-0">${escapeHTML((u.name || '?').charAt(0).toUpperCase())}</div>`}
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-white truncate">${escapeHTML(u.name)}</div>
+                                    <div class="text-[11px] text-slate-400">📸 ${u.photos} foto</div>
+                                </div>
                             </div>
                             <button data-uid="${escapeHTML(u.id)}" data-uname="${escapeHTML(u.name)}"
                                 class="admin-del-user-btn px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-bold shrink-0 transition active:scale-95">
@@ -2167,7 +2306,7 @@
             photosList.forEach(p => {
                 const key = p.authorId || p.authorName;
                 if (!scoresMap[key]) {
-                    scoresMap[key] = { name: p.authorName || 'Anonimo', points: 0, photos: 0, challenges: 0 };
+                    scoresMap[key] = { id: key, name: p.authorName || 'Anonimo', points: 0, photos: 0, challenges: 0 };
                 }
                 scoresMap[key].name = p.authorName || scoresMap[key].name;
                 scoresMap[key].photos += 1;
@@ -2201,12 +2340,10 @@
                 ];
                 order.forEach(slot => {
                     const u = sorted[slot.idx];
-                    if (!u) {
-                        podium.innerHTML += `<div></div>`;
-                        return;
-                    }
+                    const av = getAvatarForUser(u.id);
                     podium.innerHTML += `
                         <div class="flex flex-col items-center">
+                            ${av ? `<img src="${av}" class="w-10 h-10 rounded-full object-cover border-2 border-[#ffd200]/70 mb-1 shadow-md">` : ''}
                             <div class="text-xs font-extrabold text-white truncate max-w-[95px] mb-1">${escapeHTML(u.name)}</div>
                             <div class="w-full ${slot.height} ${slot.anim} rounded-t-2xl bg-gradient-to-b ${slot.bg} border flex flex-col items-center justify-center shadow-lg">
                                 <span class="text-2xl">${slot.medal}</span>
@@ -2220,10 +2357,12 @@
 
             sorted.forEach((u, i) => {
                 const row = document.createElement('div');
+                const av = getAvatarForUser(u.id);
                 row.className = "flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-slate-950/70 border border-white/10";
                 row.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0">
                         <span class="w-6 text-center font-led text-sm font-bold ${i === 0 ? 'text-[#ffd200]' : 'text-slate-400'}">#${i + 1}</span>
+                        ${av ? `<img src="${av}" class="w-8 h-8 rounded-full object-cover border border-amber-400/50 shrink-0">` : `<div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-amber-300 shrink-0">${escapeHTML((u.name || '?').charAt(0).toUpperCase())}</div>`}
                         <div class="min-w-0">
                             <div class="text-sm font-bold text-white truncate">${escapeHTML(u.name)}</div>
                             <div class="text-[11px] text-slate-400">📸 ${u.photos} foto • 🎯 ${u.challenges} sfide</div>
