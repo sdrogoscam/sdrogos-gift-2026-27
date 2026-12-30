@@ -355,6 +355,12 @@
                             <video id="camera-video-feed" autoplay playsinline class="w-full h-full object-cover"></video>
                             <div class="absolute inset-0 pointer-events-none border-[14px] border-black/30 flex items-center justify-center">
                                 <div class="w-16 h-16 border border-amber-400/75 rounded-sm"></div>
+                    <!-- Step 1: Mirino fotocamera live -->
+                    <div id="cam-source-selector" class="space-y-4">
+                        <div id="live-video-container" class="hidden relative rounded-2xl overflow-hidden bg-black border-2 border-zinc-700 aspect-[4/3] shadow-2xl">
+                            <video id="camera-video-feed" autoplay playsinline class="w-full h-full object-cover"></video>
+                            <div class="absolute inset-0 pointer-events-none border-[14px] border-black/30 flex items-center justify-center">
+                                <div class="w-16 h-16 border border-amber-400/75 rounded-sm"></div>
                             </div>
                             <div class="absolute bottom-3 inset-x-0 flex justify-center items-center gap-4 px-4">
                                 <button type="button" onclick="toggleCameraFacing()" class="px-3.5 py-2.5 rounded-full bg-zinc-900/85 text-white border border-zinc-600 text-xs font-bold backdrop-blur active:scale-95">
@@ -369,18 +375,12 @@
                             </div>
                         </div>
 
-                        <div id="cam-start-buttons" class="grid grid-cols-2 gap-3">
+                        <div id="cam-start-buttons" class="w-full">
                             <button type="button" onclick="startCameraStream()"
-                                class="py-6 px-3 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 hover:from-amber-300 hover:to-orange-500 text-slate-950 font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center gap-2 shadow-xl shadow-orange-500/20 transition active:scale-95">
+                                class="w-full py-6 px-3 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 hover:from-amber-300 hover:to-orange-500 text-slate-950 font-extrabold text-sm flex flex-col items-center justify-center gap-2 shadow-xl shadow-orange-500/20 transition active:scale-95">
                                 <span class="text-4xl">📷</span>
                                 <span>Scatta Live</span>
                             </button>
-
-                            <label class="cursor-pointer py-6 px-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-2 transition active:scale-95">
-                                <span class="text-4xl">🖼️</span>
-                                <span>Da Galleria</span>
-                                <input type="file" id="gallery-file-input" accept="image/*" onchange="handleGalleryFileSelect(event)" class="hidden">
-                            </label>
                         </div>
 
                         <!-- Suggerimento sfida veloce -->
@@ -1401,7 +1401,7 @@
                 document.getElementById('live-video-container').classList.remove('hidden');
                 document.getElementById('cam-start-buttons').classList.add('hidden');
             } catch (e) {
-                showToast("Fotocamera diretta non disponibile (usa 'Da Galleria').", "error");
+                showToast("Fotocamera non disponibile. Controlla i permessi del browser!", "error");
             }
         };
 
@@ -1426,23 +1426,6 @@
             playPolaroidShutterSound();
             applyRetro90sFilter(video, video.videoWidth, video.videoHeight, useFrontCamera);
             stopCameraStream();
-        };
-
-        window.handleGalleryFileSelect = function(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    triggerCameraFlash();
-                    playPolaroidShutterSound();
-                    applyRetro90sFilter(img, img.width, img.height, false);
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-            event.target.value = '';
         };
 
         function applyRetro90sFilter(sourceEl, srcW, srcH, mirrorHorizontal = false) {
